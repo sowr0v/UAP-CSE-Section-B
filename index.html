@@ -8,9 +8,6 @@
 </head>
 <body>
 
-<!-- Canvas for Confetti Celebration -->
-<canvas id="confettiCanvas"></canvas>
-
 <!-- Image Details & Student ID Modal -->
 <div id="imageModal" class="modal" role="dialog" aria-modal="true">
     <span class="close" onclick="closeModal()" title="Close (Esc)">&times;</span>
@@ -152,59 +149,138 @@
     </div>
 </div>
 
+<!-- District Students Modal -->
+<div id="districtStudentsModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeDistrictStudentsModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog district-modal-dialog">
+        <div class="modal-content district-modal-content">
+            <div class="email-modal-header">
+                <div class="email-modal-icon">📍</div>
+                <div>
+                    <h2 id="districtModalTitle">Students from District</h2>
+                    <p id="districtModalSubtitle">CSE Batch 54, Section B</p>
+                </div>
+            </div>
+            <div id="districtModalList" class="district-modal-list">
+                <!-- Populated dynamically by script.js -->
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Add / Edit Campus Memory Modal -->
 <div id="memoryFormModal" class="modal" role="dialog" aria-modal="true">
     <span class="close" onclick="closeMemoryFormModal()" title="Close (Esc)">&times;</span>
     <div class="modal-dialog memory-modal-dialog">
         <div class="modal-content memory-form-content">
-            <div class="modal-top-bar">
-                <h2 id="memoryFormTitle">Add New Campus Memory</h2>
+            <div class="modal-top-bar memory-modal-header">
+                <div>
+                    <h2 id="memoryFormTitle">Submit a Campus Memory</h2>
+                    <p id="memoryFormSubtitle" class="memory-modal-subtitle">Share a moment from UAP CSE Batch 54 — pending admin review before publishing</p>
+                </div>
             </div>
-            
-            <form id="memoryForm" onsubmit="handleMemoryFormSubmit(event)">
+
+            <form id="memoryForm" onsubmit="handleMemoryFormSubmit(event)" novalidate>
                 <input type="hidden" id="memoryEditId" value="">
-                
-                <div class="form-group">
-                    <label for="memInputTitle"><strong>Title / Caption: <span style="color:#ef4444;">*</span></strong></label>
-                    <input type="text" id="memInputTitle" placeholder="e.g. Batch Tour 2024, CSE Lab Day, Campus Adda..." required>
-                </div>
 
-                <div class="form-group">
-                    <label for="memInputDate"><strong>Date / Occasion:</strong></label>
-                    <input type="text" id="memInputDate" placeholder="e.g. October 2024 / Spring Semester">
-                </div>
-
-                <div class="form-group">
-                    <label for="memInputDesc"><strong>Description / Note:</strong></label>
-                    <textarea id="memInputDesc" rows="3" placeholder="Share a short note or story about this moment..."></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label><strong>Photo (Choose File or paste Link): <span style="color:#ef4444;">*</span></strong></label>
-                    <div class="photo-upload-options">
-                        <div class="file-btn-wrapper">
-                            <label for="memInputFile" class="btn btn-secondary file-choose-btn">
-                                📁 Upload Photo from Computer / Phone
-                            </label>
-                            <input type="file" id="memInputFile" accept="image/*" onchange="handleMemoryFileSelect(event)" style="display:none;">
+                <div class="memory-form-grid">
+                    <!-- Left Column: Upload Dropzone & Form Details -->
+                    <div class="memory-form-fields">
+                        <div class="form-group">
+                            <label class="media-label"><strong>Memory Photos (Up to 50 at once) <span style="color:#ef4444;">*</span></strong></label>
+                            <div class="memory-dropzone memory-dropzone-compact" id="memDropZone" onclick="triggerMemoryFileSelect(event)">
+                                <input type="file" id="memInputFile" accept="image/*" multiple onchange="handleMemoryFileSelect(event)" style="display:none;">
+                                <img id="memPreviewImg" src="" alt="Selected Image Preview" style="display:none;">
+                                <button type="button" id="memRemovePhotoBtn" class="mem-remove-photo-btn" onclick="clearMemoryPhoto(event)" title="Remove photo" style="display:none;">&times;</button>
+                                <div id="memPreviewPlaceholder" class="mem-dropzone-empty">
+                                    <div class="dropzone-icon">📸</div>
+                                    <div class="dropzone-title">Click to Upload or Drag &amp; Drop</div>
+                                    <div class="dropzone-hint">Select up to 50 photos at once &bull; Caption optional</div>
+                                </div>
+                                <div id="memPreviewStatus" class="mem-preview-status" style="display:none;"></div>
+                            </div>
                         </div>
-                        <span class="upload-or-text">OR</span>
-                        <input type="text" id="memInputUrl" class="url-input" placeholder="Paste Image URL / Path (e.g. Photo/background 1.png)" oninput="handleMemoryUrlInput(event)">
+
+                        <div id="memBatchPreviewWrap" class="mem-batch-preview-wrap" style="display:none;">
+                            <div class="mem-batch-header">
+                                <span id="memBatchCountText">📸 0 / 50 Selected</span>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="clearMemoryPhoto(event)">✖ Clear All</button>
+                            </div>
+                            <div id="memBatchGrid" class="mem-batch-grid"></div>
+                        </div>
+
+                        <div class="form-row-two">
+                            <div class="form-group">
+                                <label for="memInputTitle"><strong>Title / Caption (Optional)</strong></label>
+                                <input type="text" id="memInputTitle" maxlength="80" placeholder="Optional — leave blank if you only want photos" oninput="renderSideReviewPanel()">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="memInputDate"><strong>Date / Occasion</strong></label>
+                                <input type="text" id="memInputDate" maxlength="40" placeholder="e.g. Spring 2025">
+                            </div>
+                        </div>
+
+                        <div class="form-row-two">
+                            <div class="form-group">
+                                <label for="memInputSubmittedBy"><strong>Your Name / ID (Optional)</strong></label>
+                                <input type="text" id="memInputSubmittedBy" maxlength="60" placeholder="e.g. Anisha (23201083)">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="memInputUrl"><strong>Or Image Link / Path</strong></label>
+                                <input type="text" id="memInputUrl" class="url-input" placeholder="https://... or Photo/..." oninput="handleMemoryUrlInput(event)">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="memInputDesc"><strong>Story / Short Note (Optional)</strong></label>
+                            <textarea id="memInputDesc" rows="2" maxlength="300" placeholder="Optional short note or story..."></textarea>
+                        </div>
                     </div>
 
-                    <!-- Image Preview Container -->
-                    <div class="memory-preview-box" id="memPreviewBox">
-                        <img id="memPreviewImg" src="" alt="Selected Image Preview" style="display:none;">
-                        <span id="memPreviewPlaceholder" style="color:var(--text-muted); font-size:0.9rem;">No photo selected yet</span>
+                    <!-- Right Column: Side-by-Side Photo Review Panel -->
+                    <div class="memory-form-media">
+                        <div class="mem-side-review-panel" id="memSideReviewPanel">
+                            <div class="mem-side-review-topbar">
+                                <div class="mem-side-review-heading">
+                                    <span>👁️ Photo Review</span>
+                                    <span id="sideReviewCounter" class="memory-fs-counter">0 / 0</span>
+                                </div>
+                                <div class="mem-side-review-top-actions">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="sideReviewZoomBtn" onclick="openPreUploadReviewModal(currentSideReviewIdx)" style="display:none;" title="Open Full Screen">⛶</button>
+                                    <button type="button" class="btn btn-danger btn-sm" id="sideReviewRemoveBtn" onclick="removeSideReviewPhoto(event)" style="display:none;" title="Remove this photo">🗑️ Remove</button>
+                                </div>
+                            </div>
+
+                            <div class="mem-side-review-stage" id="memSideReviewStage">
+                                <button type="button" class="viewer-nav-btn viewer-prev" id="sideReviewPrevBtn" onclick="navigateSideReview(-1)" style="display:none;" title="Previous Photo">&#10094;</button>
+                                <img id="sideReviewImg" src="" alt="Side Photo Review" style="display:none;">
+                                <button type="button" class="viewer-nav-btn viewer-next" id="sideReviewNextBtn" onclick="navigateSideReview(1)" style="display:none;" title="Next Photo">&#10095;</button>
+                                <div id="sideReviewEmpty" class="mem-side-review-empty">
+                                    <div style="font-size:2.4rem; margin-bottom:8px;">🖼️</div>
+                                    <strong>No Photos to Review Yet</strong>
+                                    <p>Select up to 50 photos on the left — review every picture right here before uploading.</p>
+                                </div>
+                            </div>
+
+                            <div id="sideReviewFooter" class="mem-side-review-footer" style="display:none;">
+                                <input type="text" id="sideReviewCaptionInput" class="mem-side-caption-input" placeholder="Optional caption for this photo..." maxlength="80" oninput="handleSideCaptionInput(this.value)">
+                                <div class="mem-side-confirm-row">
+                                    <span id="sideReviewStatusText" class="mem-side-status-text">⏳ Please review before submitting</span>
+                                    <button type="button" id="sideReviewConfirmBtn" class="btn btn-primary btn-sm" onclick="confirmSideReview()">✅ Looks Good (Reviewed)</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="modal-actions form-actions">
-                    <button type="submit" class="btn btn-primary" id="saveMemorySubmitBtn">
-                        💾 Save Memory
-                    </button>
                     <button type="button" class="btn btn-secondary" onclick="closeMemoryFormModal()">
                         Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="saveMemorySubmitBtn">
+                        💾 Save Memory
                     </button>
                 </div>
             </form>
@@ -218,7 +294,9 @@
     <div class="modal-dialog memory-view-dialog">
         <div class="memory-viewer-wrapper">
             <div class="memory-viewer-img-container">
+                <button class="viewer-nav-btn viewer-prev" id="viewerPrevBtn" title="Previous Memory">&#10094;</button>
                 <img id="viewerImg" src="" alt="Campus Memory Full View">
+                <button class="viewer-nav-btn viewer-next" id="viewerNextBtn" title="Next Memory">&#10095;</button>
             </div>
             <div class="memory-viewer-content">
                 <div class="viewer-meta-row">
@@ -227,10 +305,13 @@
                 <h2 id="viewerTitle">Memory Title</h2>
                 <p id="viewerDesc" class="viewer-desc-text">Description goes here...</p>
                 <div class="viewer-actions-row">
-                    <button class="btn btn-secondary btn-sm" id="viewerEditBtn">
+                    <button class="btn btn-secondary btn-sm" id="viewerFullscreenBtn">
+                        ⛶ Full Screen
+                    </button>
+                    <button class="btn btn-secondary btn-sm admin-only" id="viewerEditBtn">
                         ✏️ Edit Memory
                     </button>
-                    <button class="btn btn-danger btn-sm" id="viewerDeleteBtn">
+                    <button class="btn btn-danger btn-sm admin-only" id="viewerDeleteBtn">
                         🗑️ Delete
                     </button>
                     <button class="btn btn-primary btn-sm" onclick="closeMemoryViewerModal()">
@@ -238,6 +319,721 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Campus Memory True Fullscreen Lightbox -->
+<div id="memoryFullscreenModal" class="modal memory-fullscreen-modal" role="dialog" aria-modal="true" onclick="handleFullscreenBackdropClick(event)">
+    <div class="memory-fullscreen-topbar">
+        <div class="memory-fullscreen-meta">
+            <span id="fsMemoryCounter" class="memory-fs-counter">1 / 1</span>
+            <h3 id="fsMemoryTitle">Campus Memory</h3>
+            <span id="fsMemoryDate" class="memory-fs-date"></span>
+        </div>
+        <div class="memory-fullscreen-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="fsConfirmSubmitBtn" style="display:none;" onclick="confirmAndSubmitReviewedMemories(event)">📤 Confirm &amp; Submit</button>
+            <button type="button" class="btn btn-danger btn-sm" id="fsRemovePreuploadBtn" style="display:none;" onclick="removeCurrentPreUploadPhoto(event)" title="Remove this photo before uploading">🗑️ Remove Photo</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="fsDetailsBtn" title="View Description & Admin Options">ℹ️ Details</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleMemoryNativeFullscreen()" title="Toggle Browser Fullscreen">⛶</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="fsCloseBtn" onclick="closeMemoryFullscreenModal()" title="Close (Esc)">&times; Close</button>
+        </div>
+    </div>
+    <div class="memory-fullscreen-stage">
+        <button type="button" class="fs-nav-btn fs-prev" id="fsPrevBtn" title="Previous Photo (Left Arrow)">&#10094;</button>
+        <img id="fsMemoryImg" src="" alt="Full Screen Campus Memory">
+        <button type="button" class="fs-nav-btn fs-next" id="fsNextBtn" title="Next Photo (Right Arrow)">&#10095;</button>
+    </div>
+    <div class="memory-fullscreen-bottom">
+        <p id="fsMemoryDesc"></p>
+    </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div id="adminLoginModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeAdminLoginModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog admin-login-dialog">
+        <div class="modal-content admin-login-content">
+            <div class="email-modal-header">
+                <div class="email-modal-icon">🔐</div>
+                <div>
+                    <h2>Admin Login</h2>
+                    <p>Sign in to manage Students, Faculty &amp; Campus Memories</p>
+                </div>
+            </div>
+            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label for="adminLoginUser"><strong>Username</strong></label>
+                    <input type="text" id="adminLoginUser" placeholder="Enter admin username" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminLoginPass"><strong>Password</strong></label>
+                    <div class="password-input-wrap">
+                        <input type="password" id="adminLoginPass" placeholder="Enter admin password" autocomplete="current-password" required>
+                        <button type="button" class="toggle-pass-btn" onclick="toggleAdminPasswordVisibility()" title="Show/Hide Password">👁️</button>
+                    </div>
+                </div>
+                <p id="adminLoginError" class="admin-login-error" style="display:none;"></p>
+                <div class="modal-actions form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAdminLoginModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">🔓 Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Control Panel Modal -->
+<div id="adminPanelModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeAdminPanelModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog admin-panel-dialog">
+        <div class="modal-content admin-panel-content">
+            <div class="admin-panel-header">
+                <div class="admin-panel-title-wrap">
+                    <span class="admin-badge-pill">🛡️ Admin Panel</span>
+                    <h2>Site Content Manager</h2>
+                    <p id="adminStorageModeText" class="admin-panel-sub">Storage: Local Browser Storage (Ready for Server API)</p>
+                </div>
+                <div class="admin-panel-header-actions">
+                    <button type="button" class="btn btn-danger btn-sm" onclick="adminLogout()">🚪 Logout</button>
+                </div>
+            </div>
+
+            <div class="admin-summary-row">
+                <div class="admin-mini-stat">
+                    <strong id="adminCountStudents">0</strong>
+                    <span>Students</span>
+                </div>
+                <div class="admin-mini-stat">
+                    <strong id="adminCountFaculty">0</strong>
+                    <span>Faculty</span>
+                </div>
+                <div class="admin-mini-stat">
+                    <strong id="adminCountMemories">0</strong>
+                    <span>Memories</span>
+                </div>
+                <div class="admin-mini-stat">
+                    <strong id="adminCountNotices">0</strong>
+                    <span>Notices</span>
+                </div>
+            </div>
+
+            <div class="admin-panel-tabs">
+                <button type="button" class="admin-tab-btn active" data-admin-tab="students" onclick="switchAdminPanelTab('students')">🎓 Students</button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="faculty" onclick="switchAdminPanelTab('faculty')">👨‍🏫 Faculty</button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="notices" onclick="switchAdminPanelTab('notices')">📢 Notices</button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="crs" onclick="switchAdminPanelTab('crs')">👑 Class Reps (CR)</button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="drives" onclick="switchAdminPanelTab('drives')">📚 Drive Links</button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="memories" onclick="switchAdminPanelTab('memories')">📸 Memories</button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="settings" onclick="switchAdminPanelTab('settings')">⚙️ Settings &amp; Export</button>
+            </div>
+
+            <div id="adminTabStudents" class="admin-tab-pane active">
+                <div class="admin-pane-toolbar">
+                    <input type="text" id="adminStudentSearch" placeholder="Search student by name, roll, ID..." oninput="renderAdminStudentList()">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openStudentFormModal()">➕ Add Student</button>
+                </div>
+                <div id="adminStudentList" class="admin-list-container"></div>
+            </div>
+
+            <div id="adminTabFaculty" class="admin-tab-pane" style="display:none;">
+                <div class="admin-pane-toolbar">
+                    <input type="text" id="adminFacultySearch" placeholder="Search faculty by name, designation..." oninput="renderAdminFacultyList()">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openFacultyFormModal()">➕ Add Faculty</button>
+                </div>
+                <div id="adminFacultyList" class="admin-list-container"></div>
+            </div>
+
+            <div id="adminTabNotices" class="admin-tab-pane" style="display:none;">
+                <div class="admin-pane-toolbar">
+                    <span class="admin-pane-note">Customize board text, or post, pin, edit, and delete Class Updates &amp; Notices</span>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openNoticeBoardConfigModal()">⚙️ Board Settings</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openNoticeFormModal('', 'Class Update')">📢 Add Class Update</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openNoticeFormModal('', 'General')">➕ Add Notice</button>
+                    </div>
+                </div>
+                <div id="adminNoticeList" class="admin-list-container"></div>
+            </div>
+
+            <div id="adminTabCrs" class="admin-tab-pane" style="display:none;">
+                <div class="admin-pane-toolbar">
+                    <span class="admin-pane-note">Update current Class Representatives (CR) shown in CR &amp; Contacts</span>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openCrFormModal()">➕ Add CR</button>
+                </div>
+                <div id="adminCrList" class="admin-list-container"></div>
+            </div>
+
+            <div id="adminTabDrives" class="admin-tab-pane" style="display:none;">
+                <div class="admin-pane-toolbar">
+                    <span class="admin-pane-note">Manage Google Drive links organized by Batch &amp; Semester</span>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openDriveFormModal()">➕ Add Drive Link</button>
+                </div>
+                <div id="adminDriveList" class="admin-list-container"></div>
+            </div>
+
+            <div id="adminTabMemories" class="admin-tab-pane" style="display:none;">
+                <div class="admin-pane-toolbar">
+                    <span class="admin-pane-note">Manage campus memories displayed in Campus Memories tab</span>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="closeAdminPanelModal(); openAddMemoryModal();">➕ Add Memory</button>
+                </div>
+                <div id="adminMemoryList" class="admin-list-container"></div>
+            </div>
+
+            <div id="adminTabSettings" class="admin-tab-pane" style="display:none;">
+                <div class="admin-settings-grid">
+                    <div class="admin-setting-card">
+                        <h4>📦 Export Data for Server</h4>
+                        <p>Download updated JSON files whenever you are ready to upload them to your server.</p>
+                        <div class="admin-setting-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminJson('students')">📥 Export students.json</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminJson('faculty')">📥 Export faculty.json</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminJson('notices')">📥 Export notices.json</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminJson('crs')">📥 Export crs.json</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminJson('drives')">📥 Export drives.json</button>
+                        </div>
+                    </div>
+                    <div class="admin-setting-card">
+                        <h4>🔑 Change Admin Credentials</h4>
+                        <form onsubmit="handleAdminCredsUpdate(event)" class="admin-creds-form">
+                            <input type="text" id="adminNewUser" placeholder="New username" required>
+                            <input type="password" id="adminNewPass" placeholder="New password (min 4 chars)" minlength="4" required>
+                            <button type="submit" class="btn btn-primary btn-sm">💾 Update Login</button>
+                        </form>
+                    </div>
+                    <div class="admin-setting-card">
+                        <h4>🔄 Reset Local Changes</h4>
+                        <p>Clear local edits and reload original students.json &amp; faculty.json data.</p>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="resetAdminLocalData()">🔄 Reset to Original JSON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit Student Modal (Admin) -->
+<div id="studentFormModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeStudentFormModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog admin-entity-dialog">
+        <div class="modal-content admin-entity-content">
+            <div class="memory-modal-header">
+                <h2 id="studentFormTitle">Add New Student</h2>
+                <p class="memory-modal-subtitle">Changes save locally now and remain ready for server sync</p>
+            </div>
+            <form id="studentForm" onsubmit="handleStudentFormSubmit(event)">
+                <input type="hidden" id="stuEditId" value="">
+                <div class="form-row">
+                    <div class="form-group flex-2">
+                        <label for="stuInputName"><strong>Full Name <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="text" id="stuInputName" required placeholder="Enter student full name">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="stuInputNickname"><strong>Nickname</strong></label>
+                        <input type="text" id="stuInputNickname" placeholder="e.g. Fahim">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="stuInputReg"><strong>Registration ID <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="text" id="stuInputReg" required placeholder="e.g. 23201110">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="stuInputRoll"><strong>Roll No</strong></label>
+                        <input type="text" id="stuInputRoll" placeholder="e.g. 110">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="stuInputBlood"><strong>Blood Group</strong></label>
+                        <select id="stuInputBlood">
+                            <option value="">Not Set</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="stuInputEmail"><strong>Email</strong></label>
+                        <input type="text" id="stuInputEmail" placeholder="e.g. 23201110@uap-bd.edu">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="stuInputHometown"><strong>Hometown / District</strong></label>
+                        <input type="text" id="stuInputHometown" placeholder="e.g. Dhaka">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="stuInputMobile"><strong>Mobile</strong></label>
+                        <input type="text" id="stuInputMobile" placeholder="e.g. 017XXXXXXXX">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="stuInputEmergency"><strong>Emergency Contact</strong></label>
+                        <input type="text" id="stuInputEmergency" placeholder="e.g. 019XXXXXXXX">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-2">
+                        <label for="stuInputPhotoUrl"><strong>Photo URL / Path</strong></label>
+                        <input type="text" id="stuInputPhotoUrl" placeholder="Photo/1.png or https://...">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="stuInputPhotoFile"><strong>Or Upload Photo</strong></label>
+                        <label for="stuInputPhotoFile" class="btn btn-secondary btn-sm admin-upload-btn">📁 Choose Image</label>
+                        <input type="file" id="stuInputPhotoFile" accept="image/*" onchange="handleEntityPhotoUpload(event, 'stuInputPhotoUrl')" style="display:none;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="stuInputBio"><strong>Bio</strong></label>
+                    <input type="text" id="stuInputBio" placeholder="e.g. CSE Batch 54, Section B">
+                </div>
+                <div class="modal-actions form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeStudentFormModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveStudentBtn">💾 Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit Faculty Modal (Admin) -->
+<div id="facultyFormModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeFacultyFormModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog admin-entity-dialog">
+        <div class="modal-content admin-entity-content">
+            <div class="memory-modal-header">
+                <h2 id="facultyFormTitle">Add Faculty Member</h2>
+                <p class="memory-modal-subtitle">Updates Active Faculty Directory &amp; Cover Page Teacher List</p>
+            </div>
+            <form id="facultyForm" onsubmit="handleFacultyFormSubmit(event)">
+                <input type="hidden" id="facEditId" value="">
+                <div class="form-row">
+                    <div class="form-group flex-2">
+                        <label for="facInputName"><strong>Full Name <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="text" id="facInputName" required placeholder="e.g. Dr. / Mr. / Ms. ...">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="facInputDesig"><strong>Designation <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="text" id="facInputDesig" required placeholder="e.g. Lecturer">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="facInputQual"><strong>Qualification</strong></label>
+                        <input type="text" id="facInputQual" placeholder="e.g. PhD, MSc">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="facInputStatus"><strong>Status</strong></label>
+                        <select id="facInputStatus">
+                            <option value="Active">Active</option>
+                            <option value="On Leave">On Leave</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="facInputEmail"><strong>Email</strong></label>
+                        <input type="text" id="facInputEmail" placeholder="e.g. name@uap-bd.edu">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="facInputPhone"><strong>Phone</strong></label>
+                        <input type="text" id="facInputPhone" placeholder="e.g. 017XXXXXXXX">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-2">
+                        <label for="facInputPhotoUrl"><strong>Photo URL / Path</strong></label>
+                        <input type="text" id="facInputPhotoUrl" placeholder="https://... or Photo/default-student.svg">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="facInputPhotoFile"><strong>Or Upload Photo</strong></label>
+                        <label for="facInputPhotoFile" class="btn btn-secondary btn-sm admin-upload-btn">📁 Choose Image</label>
+                        <input type="file" id="facInputPhotoFile" accept="image/*" onchange="handleEntityPhotoUpload(event, 'facInputPhotoUrl')" style="display:none;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="facInputProfileUrl"><strong>Profile Link</strong></label>
+                    <input type="text" id="facInputProfileUrl" placeholder="https://cse.uap-bd.edu/people/faculty/...">
+                </div>
+                <div class="form-group">
+                    <label for="facInputBio"><strong>Short Bio / Research Focus</strong></label>
+                    <textarea id="facInputBio" rows="2" placeholder="Optional short bio"></textarea>
+                </div>
+                <div class="modal-actions form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeFacultyFormModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveFacultyBtn">💾 Save Faculty</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit Class Representative (CR) Modal (Admin) -->
+<div id="crFormModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeCrFormModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog admin-entity-dialog">
+        <div class="modal-content admin-entity-content">
+            <div class="memory-modal-header">
+                <h2 id="crFormTitle">Update Class Representative (CR)</h2>
+                <p class="memory-modal-subtitle">Select any Batch 54 student or customize CR details</p>
+            </div>
+            <form id="crForm" onsubmit="handleCrFormSubmit(event)">
+                <input type="hidden" id="crEditId" value="">
+                <div class="form-group">
+                    <label for="crStudentSelect"><strong>⚡ Select by Registration ID:</strong></label>
+                    <select id="crStudentSelect" onchange="handleCrStudentSelect(this.value)">
+                        <option value="">-- Choose Registration ID --</option>
+                    </select>
+                </div>
+                <div id="crMatchedPreview" class="cr-matched-preview" style="display:none;">
+                    <img id="crPreviewAvatar" src="Photo/default-student.svg" alt="CR Preview" onerror="this.src='Photo/default-student.svg'">
+                    <span id="crMatchStatusText">Matched student</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="crInputReg"><strong>Registration ID <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="text" id="crInputReg" list="crRegIdList" required placeholder="Type or select Reg ID (e.g. 23201083)" oninput="handleCrRegInput(this.value)">
+                        <datalist id="crRegIdList"></datalist>
+                    </div>
+                    <div class="form-group flex-2">
+                        <label for="crInputName"><strong>CR Name <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="text" id="crInputName" required placeholder="Enter CR full name">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="crInputRole"><strong>Title / Badge</strong></label>
+                        <input type="text" id="crInputRole" placeholder="e.g. CR">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="crInputRoll"><strong>Roll No</strong></label>
+                        <input type="text" id="crInputRoll" placeholder="e.g. 83">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="crInputBlood"><strong>Blood Group</strong></label>
+                        <select id="crInputBlood">
+                            <option value="">Not Set</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="crInputHometown"><strong>Hometown / District</strong></label>
+                        <input type="text" id="crInputHometown" placeholder="e.g. Joypurhat">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="crInputMobile"><strong>Mobile</strong></label>
+                        <input type="text" id="crInputMobile" placeholder="e.g. 01XXXXXXXXX">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="crInputEmail"><strong>Email</strong></label>
+                        <input type="text" id="crInputEmail" placeholder="e.g. 23201083@uap-bd.edu">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-2">
+                        <label for="crInputPhotoUrl"><strong>Photo URL / Path</strong></label>
+                        <input type="text" id="crInputPhotoUrl" placeholder="Photo/24.png" oninput="updateCrPreviewAvatar(this.value)">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="crInputPhotoFile"><strong>Or Upload CR Photo</strong></label>
+                        <label for="crInputPhotoFile" class="btn btn-secondary btn-sm admin-upload-btn">📁 Choose Image</label>
+                        <input type="file" id="crInputPhotoFile" accept="image/*" onchange="handleEntityPhotoUpload(event, 'crInputPhotoUrl')" style="display:none;">
+                    </div>
+                </div>
+                <div class="modal-actions form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCrFormModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveCrBtn">💾 Save CR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit Course Drive Link Modal (Admin) -->
+<div id="driveFormModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeDriveFormModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog admin-entity-dialog">
+        <div class="modal-content admin-entity-content">
+            <div class="memory-modal-header">
+                <h2 id="driveFormTitle">Add Course Drive Link</h2>
+                <p class="memory-modal-subtitle">Add Google Drive resources organized by Batch Name &amp; Semester</p>
+            </div>
+            <form id="driveForm" onsubmit="handleDriveFormSubmit(event)">
+                <input type="hidden" id="driveEditId" value="">
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="driveInputBatch"><strong>Batch Name <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="text" id="driveInputBatch" required placeholder="e.g. Batch 54 (Section B)">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="driveInputSemester"><strong>Semester <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="text" id="driveInputSemester" list="driveSemesterList" required placeholder="e.g. 3rd Year, 2nd Semester">
+                        <datalist id="driveSemesterList">
+                            <option value="1st Year, 1st Semester"></option>
+                            <option value="1st Year, 2nd Semester"></option>
+                            <option value="2nd Year, 1st Semester"></option>
+                            <option value="2nd Year, 2nd Semester"></option>
+                            <option value="3rd Year, 1st Semester"></option>
+                            <option value="3rd Year, 2nd Semester"></option>
+                            <option value="4th Year, 1st Semester"></option>
+                            <option value="4th Year, 2nd Semester"></option>
+                        </datalist>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="driveInputUrl"><strong>Google Drive Link <span style="color:#ef4444;">*</span></strong></label>
+                    <input type="text" id="driveInputUrl" required placeholder="https://drive.google.com/drive/folders/...">
+                </div>
+                <div class="form-group">
+                    <label for="driveInputNote"><strong>Short Note / Description (Optional)</strong></label>
+                    <input type="text" id="driveInputNote" placeholder="e.g. Lecture Slides, Lab Manuals & Question Bank">
+                </div>
+                <div class="modal-actions form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeDriveFormModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveDriveBtn">💾 Save Drive Link</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit Notice & Update Modal -->
+<div id="noticeFormModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeNoticeFormModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog admin-entity-dialog">
+        <div class="modal-content admin-entity-content">
+            <div class="memory-modal-header">
+                <h2 id="noticeFormTitle">Add New Notice</h2>
+                <p class="memory-modal-subtitle">Customize every field — title, category, color theme, date/time, photo, link &amp; details</p>
+            </div>
+            <form id="noticeForm" onsubmit="handleNoticeFormSubmit(event)">
+                <input type="hidden" id="noticeEditId" value="">
+                <div class="form-group">
+                    <label for="noticeInputTitle"><strong>Notice Title <span style="color:#ef4444;">*</span></strong></label>
+                    <input type="text" id="noticeInputTitle" required placeholder="e.g. Midterm Exam Routine & Room Allocation">
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="noticeInputCategory"><strong>Category / Type <span style="color:#ef4444;">*</span></strong></label>
+                        <select id="noticeInputCategory" required onchange="handleNoticeCategorySelectChange()">
+                            <option value="Class Update">📢 Class Update</option>
+                            <option value="Urgent">🚨 Urgent</option>
+                            <option value="Exam / Quiz">📝 Exam / Quiz</option>
+                            <option value="Assignment / Lab">💻 Assignment / Lab</option>
+                            <option value="Event">🎉 Event</option>
+                            <option value="Routine">🗓️ Routine</option>
+                            <option value="Result">📊 Result</option>
+                            <option value="General">📌 General</option>
+                            <option value="__custom__">✏️ Custom Category...</option>
+                        </select>
+                        <div id="noticeCustomCategoryWrap" style="display:none; margin-top:8px;">
+                            <input type="text" id="noticeInputCustomCategory" placeholder="Write custom category name...">
+                        </div>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="noticeInputTheme"><strong>Card Color Theme</strong></label>
+                        <select id="noticeInputTheme">
+                            <option value="auto">Auto (Match Category)</option>
+                            <option value="cyan">🔵 Cyan / Blue</option>
+                            <option value="red">🔴 Red / Urgent</option>
+                            <option value="purple">🟣 Purple</option>
+                            <option value="green">🟢 Green</option>
+                            <option value="pink">🌸 Pink</option>
+                            <option value="gold">🟡 Gold / Highlight</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="noticeInputDate"><strong>Date <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="date" id="noticeInputDate" required>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="noticeInputTime"><strong>Time / Deadline Note (Optional)</strong></label>
+                        <input type="text" id="noticeInputTime" placeholder="e.g. 10:30 AM • Room 402">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="noticeInputCourseTag"><strong>Course / Batch Tag (Optional)</strong></label>
+                        <input type="text" id="noticeInputCourseTag" placeholder="e.g. CSE 305 or Batch 54 • Sec B">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="noticeInputPostedBy"><strong>Posted By (Optional)</strong></label>
+                        <input type="text" id="noticeInputPostedBy" placeholder="e.g. Admin / CR (leave blank to hide)">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="noticeInputMessage"><strong>Notice Details <span style="color:#ef4444;">*</span></strong></label>
+                    <textarea id="noticeInputMessage" rows="4" required placeholder="Write full notice details, instructions, room numbers, or deadlines..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="noticeInputLink"><strong>Attachment / Link URL (Optional)</strong></label>
+                        <input type="text" id="noticeInputLink" placeholder="https://drive.google.com/... or URL">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="noticeInputLinkLabel"><strong>Link Button Text (Optional)</strong></label>
+                        <input type="text" id="noticeInputLinkLabel" placeholder="e.g. Open Routine / Fill Form">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="noticeInputPhotoFile"><strong>Notice Image / Poster (Optional)</strong></label>
+                    <div class="notice-photo-input-row">
+                        <input type="file" id="noticeInputPhotoFile" accept="image/*" onchange="handleNoticePhotoUpload(event)">
+                        <button type="button" class="btn btn-secondary btn-sm" id="clearNoticePhotoBtn" onclick="clearNoticePhoto()" style="display:none;">✖ Remove Image</button>
+                    </div>
+                    <div id="noticePhotoPreviewWrap" class="notice-photo-preview-wrap" style="display:none;">
+                        <img id="noticePhotoPreviewImg" src="" alt="Notice attachment preview">
+                    </div>
+                </div>
+                <div class="form-group notice-pin-check-group">
+                    <label class="notice-pin-checkbox-label">
+                        <input type="checkbox" id="noticeInputPinned">
+                        <span>📌 Pin this notice to the top</span>
+                    </label>
+                </div>
+                <div class="modal-actions form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeNoticeFormModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveNoticeBtn">💾 Publish Notice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Customize Notice Board Settings Modal (Admin Only) -->
+<div id="noticeBoardConfigModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeNoticeBoardConfigModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog admin-entity-dialog">
+        <div class="modal-content admin-entity-content">
+            <div class="memory-modal-header">
+                <h2>Customize Notice Board</h2>
+                <p class="memory-modal-subtitle">Change the tab label, board title, subtitle, top banner, or empty-state message</p>
+            </div>
+            <form id="noticeBoardConfigForm" onsubmit="handleNoticeBoardConfigSubmit(event)">
+                <div class="form-group">
+                    <label for="noticeCfgTabLabel"><strong>Tab Name</strong></label>
+                    <input type="text" id="noticeCfgTabLabel" required placeholder="Notice & Update">
+                </div>
+                <div class="form-group">
+                    <label for="noticeCfgTitle"><strong>Board Heading</strong></label>
+                    <input type="text" id="noticeCfgTitle" required placeholder="Notice & Update Board">
+                </div>
+                <div class="form-group">
+                    <label for="noticeCfgSubtitle"><strong>Board Subtitle</strong></label>
+                    <input type="text" id="noticeCfgSubtitle" placeholder="Important announcements, exam schedules, and class updates...">
+                </div>
+                <div class="form-group">
+                    <label for="noticeCfgBanner"><strong>Top Highlight Banner Text (Optional)</strong></label>
+                    <input type="text" id="noticeCfgBanner" placeholder="e.g. Midterm Exam Week starts Sunday — check latest routine below">
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="noticeCfgEmptyTitle"><strong>Empty State Heading</strong></label>
+                        <input type="text" id="noticeCfgEmptyTitle" placeholder="No notices published yet">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="noticeCfgEmptyDesc"><strong>Empty State Message</strong></label>
+                        <input type="text" id="noticeCfgEmptyDesc" placeholder="Announcements and updates posted by the admin will appear here.">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="noticeCfgDefaultSort"><strong>Default Date Serial Order</strong></label>
+                    <select id="noticeCfgDefaultSort">
+                        <option value="asc">📅 Date Serial (Early → Late)</option>
+                        <option value="desc">🗓️ Latest Date First (New → Old)</option>
+                    </select>
+                </div>
+                <div class="modal-actions form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="resetNoticeBoardSettingsDefault()">↺ Reset Defaults</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeNoticeBoardConfigModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">💾 Save Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Notice Category Modal (Admin Only) -->
+<div id="noticeCategoryModal" class="modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeNoticeCategoryModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog admin-login-dialog">
+        <div class="modal-content admin-entity-content">
+            <div class="memory-modal-header">
+                <h2>Add Notice Category</h2>
+                <p class="memory-modal-subtitle">Create a new category pill in the filter bar and form dropdown</p>
+            </div>
+            <form id="noticeCategoryForm" onsubmit="handleNoticeCategoryAddSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="noticeNewCategoryName"><strong>Category Name <span style="color:#ef4444;">*</span></strong></label>
+                        <input type="text" id="noticeNewCategoryName" required placeholder="e.g. CT, Lab Viva, Project">
+                    </div>
+                    <div class="form-group" style="width:120px;">
+                        <label for="noticeNewCategoryIcon"><strong>Icon</strong></label>
+                        <select id="noticeNewCategoryIcon">
+                            <option value="📢">📢</option>
+                            <option value="🚨">🚨</option>
+                            <option value="📝">📝</option>
+                            <option value="💻">💻</option>
+                            <option value="🎉">🎉</option>
+                            <option value="🗓️">🗓️</option>
+                            <option value="📊">📊</option>
+                            <option value="📌">📌</option>
+                            <option value="🎓">🎓</option>
+                            <option value="⚡">⚡</option>
+                            <option value="📚">📚</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeNoticeCategoryModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">➕ Add Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Typed Delete Confirmation Modal -->
+<div id="deleteConfirmModal" class="modal delete-confirm-modal" role="dialog" aria-modal="true">
+    <span class="close" onclick="closeDeleteConfirmModal()" title="Close (Esc)">&times;</span>
+    <div class="modal-dialog delete-confirm-dialog">
+        <div class="modal-content delete-confirm-content">
+            <div class="email-modal-header">
+                <div class="email-modal-icon delete-warn-icon">⚠️</div>
+                <div>
+                    <h2>Confirm Deletion</h2>
+                    <p id="deleteConfirmTargetText">Are you sure you want to delete this item?</p>
+                </div>
+            </div>
+            <form id="deleteConfirmForm" onsubmit="handleDeleteConfirmSubmit(event)">
+                <div class="form-group">
+                    <label for="deleteConfirmInput">
+                        Type <strong class="delete-keyword-pill">delete</strong> to confirm:
+                    </label>
+                    <input type="text" id="deleteConfirmInput" placeholder="Type delete" autocomplete="off" oninput="handleDeleteConfirmInput()">
+                </div>
+                <div class="modal-actions form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeDeleteConfirmModal()">Cancel</button>
+                    <button type="submit" class="btn btn-danger" id="deleteConfirmSubmitBtn" disabled>🗑️ Confirm Delete</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -276,54 +1072,169 @@
             <div class="cover-form-pane">
                 <h3 class="pane-section-title">⚙️ Customization Settings</h3>
 
-                <!-- 1. Quick Student Autofill -->
+                <!-- Cover Page Format Selector (Single / Group) -->
                 <div class="form-group">
-                    <label for="coverStudentSelect"><strong>⚡ Autofill from Section B Student:</strong></label>
-                    <select id="coverStudentSelect" onchange="handleCoverStudentSelect(this.value)">
-                        <option value="">-- Choose a Classmate to Autofill --</option>
-                        <!-- Populated dynamically from allStudents -->
-                    </select>
+                    <label><strong>Cover Page Format:</strong></label>
+                    <input type="hidden" id="coverFormatType" value="single">
+                    <div class="cover-format-toggle" id="coverFormatToggle">
+                        <button type="button" class="format-toggle-btn active" data-format="single" onclick="setCoverFormat('single')">
+                            👤 Single Format
+                        </button>
+                        <button type="button" class="format-toggle-btn" data-format="group" onclick="setCoverFormat('group')">
+                            👥 Group Format
+                        </button>
+                    </div>
                 </div>
 
-                <!-- 2. Document & Report Details -->
+                <!-- 1. Document & Report Details -->
                 <div class="form-row">
                     <div class="form-group flex-1">
                         <label for="coverReportType"><strong>Report Type:</strong></label>
-                        <select id="coverReportType" onchange="updateCoverPreview()">
-                            <option value="ASSIGNMENT">Assignment</option>
-                            <option value="LAB REPORT">Lab Report</option>
-                            <option value="PROJECT REPORT">Project Report</option>
-                            <option value="TERM PAPER">Term Paper</option>
-                            <option value="PRESENTATION REPORT">Presentation Report</option>
-                        </select>
+                        <input type="text" id="coverReportType" list="coverReportTypeList" value="" placeholder="e.g. Assignment, Lab Report, Case Study" oninput="updateCoverPreview()">
+                        <datalist id="coverReportTypeList">
+                            <option value="Assignment"></option>
+                            <option value="Lab Report"></option>
+                            <option value="Project Report"></option>
+                            <option value="Term Paper"></option>
+                            <option value="Presentation Report"></option>
+                        </datalist>
                     </div>
                     <div class="form-group flex-1">
-                        <label for="coverReportNo"><strong>Assignment / Lab No:</strong></label>
-                        <input type="text" id="coverReportNo" value="01" placeholder="e.g. 01, 02, Final" oninput="updateCoverPreview()">
+                        <label for="coverSubmissionDate"><strong>Date of Submission:</strong></label>
+                        <input type="date" id="coverSubmissionDate" value="" oninput="updateCoverPreview()" onchange="updateCoverPreview()">
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="coverAssignmentTitle"><strong>Assignment / Experiment Title:</strong></label>
-                    <input type="text" id="coverAssignmentTitle" value="Implementation of Data Structures and Graph Algorithms" placeholder="Enter report / assignment topic" oninput="updateCoverPreview()">
+                    <input type="text" id="coverAssignmentTitle" value="" placeholder="Enter report / assignment topic" oninput="updateCoverPreview()">
                 </div>
 
                 <!-- 3. Course Details -->
                 <div class="form-group">
                     <label for="coverCourseQuickSelect"><strong>Course Quick Select:</strong></label>
                     <select id="coverCourseQuickSelect" onchange="handleCoverCourseSelect(this.value)">
-                        <option value="">-- Select Common CSE Course --</option>
-                        <option value="CSE 207|Algorithms">CSE 207: Algorithms</option>
-                        <option value="CSE 208|Algorithms Lab">CSE 208: Algorithms Lab</option>
-                        <option value="CSE 205|Data Structures">CSE 205: Data Structures</option>
-                        <option value="CSE 206|Data Structures Lab">CSE 206: Data Structures Lab</option>
-                        <option value="CSE 203|Object Oriented Programming">CSE 203: Object Oriented Programming</option>
-                        <option value="CSE 204|Object Oriented Programming Lab">CSE 204: OOP Lab</option>
-                        <option value="CSE 201|Discrete Mathematics">CSE 201: Discrete Mathematics</option>
-                        <option value="CSE 105|Structured Programming">CSE 105: Structured Programming</option>
-                        <option value="CSE 106|Structured Programming Lab">CSE 106: Structured Programming Lab</option>
-                        <option value="CSE 311|Database Management Systems">CSE 311: Database Management Systems</option>
-                        <option value="CSE 312|Database Management Systems Lab">CSE 312: DBMS Lab</option>
+                        <option value="">-- Select UAP CSE Course --</option>
+                        <optgroup label="First Year, First Semester">
+                            <option value="CSE 101|Computer Fundamentals and Programming">CSE 101: Computer Fundamentals and Programming</option>
+                            <option value="CSE 102|Computer Fundamentals and Programming Lab">CSE 102: Computer Fundamentals and Programming Lab</option>
+                            <option value="MTH 101|Math-I: Calculus I">MTH 101: Math-I: Calculus I</option>
+                            <option value="PHY 101|Physics for Computer Science">PHY 101: Physics for Computer Science</option>
+                            <option value="PHY 102|Physics for Computer Science Lab">PHY 102: Physics for Computer Science Lab</option>
+                            <option value="HSS 111|Bangladesh Studies: History, Society, and Culture">HSS 111: Bangladesh Studies: History, Society, and Culture</option>
+                            <option value="ENG 101|English">ENG 101: English</option>
+                        </optgroup>
+                        <optgroup label="First Year, Second Semester">
+                            <option value="CSE 103|Structured Programming">CSE 103: Structured Programming</option>
+                            <option value="CSE 104|Structured Programming Lab">CSE 104: Structured Programming Lab</option>
+                            <option value="CSE 105|Discrete Mathematics">CSE 105: Discrete Mathematics</option>
+                            <option value="CSE 108|Competitive Programming">CSE 108: Competitive Programming</option>
+                            <option value="MTH 103|Math-II: Calculus II">MTH 103: Math-II: Calculus II</option>
+                            <option value="CHM 111|Chemistry">CHM 111: Chemistry</option>
+                            <option value="EEE 101|Electrical Circuits">EEE 101: Electrical Circuits</option>
+                            <option value="EEE 102|Electrical Circuits Lab">EEE 102: Electrical Circuits Lab</option>
+                        </optgroup>
+                        <optgroup label="Second Year, First Semester">
+                            <option value="CSE 201|Object-Oriented Programming I">CSE 201: Object-Oriented Programming I</option>
+                            <option value="CSE 202|Object-Oriented Programming I Lab">CSE 202: Object-Oriented Programming I Lab</option>
+                            <option value="CSE 203|Data Structures and Algorithms I">CSE 203: Data Structures and Algorithms I</option>
+                            <option value="CSE 204|Data Structures and Algorithms I Lab">CSE 204: Data Structures and Algorithms I Lab</option>
+                            <option value="CSE 205|ICT Law and Ethics">CSE 205: ICT Law and Ethics</option>
+                            <option value="MTH 201|Math-III: Vector Geometry and Linear Algebra">MTH 201: Math-III: Vector Geometry and Linear Algebra</option>
+                            <option value="EEE 201|Electronic Devices and Circuits">EEE 201: Electronic Devices and Circuits</option>
+                            <option value="EEE 202|Electronic Devices and Circuits Lab">EEE 202: Electronic Devices and Circuits Lab</option>
+                        </optgroup>
+                        <optgroup label="Second Year, Second Semester">
+                            <option value="CSE 207|Data Structures and Algorithms II">CSE 207: Data Structures and Algorithms II</option>
+                            <option value="CSE 208|Data Structures and Algorithms II Lab">CSE 208: Data Structures and Algorithms II Lab</option>
+                            <option value="CSE 209|Digital Logic Design">CSE 209: Digital Logic Design</option>
+                            <option value="CSE 210|Digital Logic Design Lab">CSE 210: Digital Logic Design Lab</option>
+                            <option value="CSE 211|Database Systems">CSE 211: Database Systems</option>
+                            <option value="CSE 212|Database Systems Lab">CSE 212: Database Systems Lab</option>
+                            <option value="MTH 203|Math-IV: Probability and Statistics">MTH 203: Math-IV: Probability and Statistics</option>
+                            <option value="ECN 201|Engineering Economics">ECN 201: Engineering Economics</option>
+                        </optgroup>
+                        <optgroup label="Third Year, First Semester">
+                            <option value="CSE 301|Object Oriented Programming II and Web Programming">CSE 301: Object Oriented Programming II and Web Programming</option>
+                            <option value="CSE 302|Object Oriented Programming II and Web Programming Lab">CSE 302: Object Oriented Programming II and Web Programming Lab</option>
+                            <option value="CSE 303|Computer Architecture and Organization">CSE 303: Computer Architecture and Organization</option>
+                            <option value="CSE 305|Systems Analysis and Design">CSE 305: Systems Analysis and Design</option>
+                            <option value="CSE 307|Project Strategy and Management">CSE 307: Project Strategy and Management</option>
+                            <option value="BIE 301|Bioinformatics Engineering">BIE 301: Bioinformatics Engineering</option>
+                            <option value="BUS 301|Business and Entrepreneurship">BUS 301: Business and Entrepreneurship</option>
+                            <option value="ENG 300|Technical Writing and Presentation">ENG 300: Technical Writing and Presentation</option>
+                        </optgroup>
+                        <optgroup label="Third Year, Second Semester">
+                            <option value="CSE 311|Data Communication and Computer Networks">CSE 311: Data Communication and Computer Networks</option>
+                            <option value="CSE 312|Data Communication and Computer Networks Lab">CSE 312: Data Communication and Computer Networks Lab</option>
+                            <option value="CSE 313|Software Engineering">CSE 313: Software Engineering</option>
+                            <option value="CSE 314|Software Engineering Lab">CSE 314: Software Engineering Lab</option>
+                            <option value="CSE 315|Microprocessors and Microcontrollers">CSE 315: Microprocessors and Microcontrollers</option>
+                            <option value="CSE 316|Microprocessors and Microcontrollers Lab">CSE 316: Microprocessors and Microcontrollers Lab</option>
+                            <option value="CSE 317|Computer and Cyber Security">CSE 317: Computer and Cyber Security</option>
+                            <option value="PHY 301|Modern and Quantum Physics">PHY 301: Modern and Quantum Physics</option>
+                        </optgroup>
+                        <optgroup label="Fourth Year, First Semester">
+                            <option value="CSE 400-A|Final Year Design Project">CSE 400-A: Final Year Design Project</option>
+                            <option value="CSE 401|Operating System">CSE 401: Operating System</option>
+                            <option value="CSE 402|Operating System Lab">CSE 402: Operating System Lab</option>
+                            <option value="IMG 401|Industry and Operational Management">IMG 401: Industry and Operational Management</option>
+                            <option value="CSE 405|Numerical and Mathematical Analysis for Engineers">CSE 405: Numerical and Mathematical Analysis for Engineers</option>
+                            <option value="CSE 413|Machine Learning & Deep Learning">CSE 413: Machine Learning &amp; Deep Learning</option>
+                            <option value="CSE 414|Machine Learning & Deep Learning Lab">CSE 414: Machine Learning &amp; Deep Learning Lab</option>
+                            <option value="CSE 437|Robotics">CSE 437: Robotics</option>
+                            <option value="CSE 438|Robotics Lab">CSE 438: Robotics Lab</option>
+                        </optgroup>
+                        <optgroup label="Fourth Year, Second Semester">
+                            <option value="CSE 400-B|Final Year Design Project">CSE 400-B: Final Year Design Project</option>
+                            <option value="CSE 404|Industrial Training">CSE 404: Industrial Training</option>
+                            <option value="BNG 401|Functional Bengali Language">BNG 401: Functional Bengali Language</option>
+                            <option value="CSE 433|Blockchain and Distributed Security">CSE 433: Blockchain and Distributed Security</option>
+                            <option value="CSE 434|Blockchain and Distributed Security Lab">CSE 434: Blockchain and Distributed Security Lab</option>
+                            <option value="CSE 449|Design and Testing of VLSI">CSE 449: Design and Testing of VLSI</option>
+                            <option value="CSE 450|Design and Testing of VLSI Lab">CSE 450: Design and Testing of VLSI Lab</option>
+                        </optgroup>
+                        <optgroup label="Optional Courses (Theory)">
+                            <option value="CSE 405|Numerical and Mathematical Analysis for Engineers">CSE 405: Numerical and Mathematical Analysis for Engineers (Option I)</option>
+                            <option value="CSE 407|Theory of Computation">CSE 407: Theory of Computation (Option I)</option>
+                            <option value="CSE 409|Compiler Design">CSE 409: Compiler Design (Option I)</option>
+                            <option value="CSE 411|Artificial Intelligence and Expert Systems">CSE 411: Artificial Intelligence and Expert Systems (Option II)</option>
+                            <option value="CSE 413|Machine Learning and Deep Learning">CSE 413: Machine Learning and Deep Learning (Option II)</option>
+                            <option value="CSE 421|Natural Language Processing">CSE 421: Natural Language Processing (Option II)</option>
+                            <option value="CSE 423|Computer Graphics">CSE 423: Computer Graphics (Option III)</option>
+                            <option value="CSE 425|Pattern Recognition">CSE 425: Pattern Recognition (Option III)</option>
+                            <option value="CSE 435|Computer Peripherals and Embedded Systems">CSE 435: Computer Peripherals and Embedded Systems (Option III)</option>
+                            <option value="CSE 437|Robotics">CSE 437: Robotics (Option III)</option>
+                            <option value="CSE 439|Internet of Things">CSE 439: Internet of Things (Option III)</option>
+                            <option value="CSE 429|Cryptography and Network Security">CSE 429: Cryptography and Network Security (Option IV)</option>
+                            <option value="CSE 431|Digital Forensics">CSE 431: Digital Forensics (Option IV)</option>
+                            <option value="CSE 433|Blockchain and Distributed Security">CSE 433: Blockchain and Distributed Security (Option IV)</option>
+                            <option value="CSE 443|Human Computer Interaction">CSE 443: Human Computer Interaction (Option IV)</option>
+                            <option value="CSE 417|Data Science and Applications">CSE 417: Data Science and Applications (Option V)</option>
+                            <option value="CSE 419|Big Data Analytics">CSE 419: Big Data Analytics (Option V)</option>
+                            <option value="CSE 445|Quantum Computing">CSE 445: Quantum Computing (Option V)</option>
+                            <option value="CSE 449|Design and Testing of VLSI">CSE 449: Design and Testing of VLSI (Option V)</option>
+                            <option value="CSE 451|Topics of Current Interest">CSE 451: Topics of Current Interest (Option V)</option>
+                        </optgroup>
+                        <optgroup label="Optional Courses (Lab)">
+                            <option value="CSE 412|Artificial Intelligence and Expert Systems Lab">CSE 412: Artificial Intelligence and Expert Systems Lab (Option II)</option>
+                            <option value="CSE 414|Machine Learning and Deep Learning Lab">CSE 414: Machine Learning and Deep Learning Lab (Option II)</option>
+                            <option value="CSE 422|Natural Language Processing Lab">CSE 422: Natural Language Processing Lab (Option II)</option>
+                            <option value="CSE 424|Computer Graphics Lab">CSE 424: Computer Graphics Lab (Option II)</option>
+                            <option value="CSE 426|Pattern Recognition Lab">CSE 426: Pattern Recognition Lab (Option III)</option>
+                            <option value="CSE 436|Computer Peripherals and Embedded Systems Lab">CSE 436: Computer Peripherals and Embedded Systems Lab (Option III)</option>
+                            <option value="CSE 438|Robotics Lab">CSE 438: Robotics Lab (Option III)</option>
+                            <option value="CSE 440|Internet of Things Lab">CSE 440: Internet of Things Lab (Option III)</option>
+                            <option value="CSE 430|Cryptography and Network Security Lab">CSE 430: Cryptography and Network Security Lab (Option IV)</option>
+                            <option value="CSE 432|Digital Forensics Lab">CSE 432: Digital Forensics Lab (Option IV)</option>
+                            <option value="CSE 434|Blockchain and Distributed Security Lab">CSE 434: Blockchain and Distributed Security Lab (Option IV)</option>
+                            <option value="CSE 444|Human Computer Interaction Lab">CSE 444: Human Computer Interaction Lab (Option IV)</option>
+                            <option value="CSE 418|Data Science and Applications Lab">CSE 418: Data Science and Applications Lab (Option V)</option>
+                            <option value="CSE 420|Big Data Analytics Lab">CSE 420: Big Data Analytics Lab (Option V)</option>
+                            <option value="CSE 446|Quantum Computing Lab">CSE 446: Quantum Computing Lab (Option V)</option>
+                            <option value="CSE 450|Design and Testing of VLSI Lab">CSE 450: Design and Testing of VLSI Lab (Option V)</option>
+                            <option value="CSE 452|Topics of Current Interest Lab">CSE 452: Topics of Current Interest Lab (Option V)</option>
+                        </optgroup>
                         <option value="custom">Custom Course...</option>
                     </select>
                 </div>
@@ -331,11 +1242,11 @@
                 <div class="form-row">
                     <div class="form-group flex-1">
                         <label for="coverCourseCode"><strong>Course Code:</strong></label>
-                        <input type="text" id="coverCourseCode" value="CSE 207" placeholder="e.g. CSE 207" oninput="updateCoverPreview()">
+                        <input type="text" id="coverCourseCode" value="" placeholder="e.g. CSE 312" oninput="updateCoverPreview()">
                     </div>
                     <div class="form-group flex-2">
                         <label for="coverCourseTitle"><strong>Course Title:</strong></label>
-                        <input type="text" id="coverCourseTitle" value="Algorithms" placeholder="e.g. Algorithms" oninput="updateCoverPreview()">
+                        <input type="text" id="coverCourseTitle" value="" placeholder="e.g. Data Communication and Computer Networks Lab" oninput="updateCoverPreview()">
                     </div>
                 </div>
 
@@ -351,68 +1262,62 @@
                 <div class="form-row">
                     <div class="form-group flex-2">
                         <label for="coverTeacherName"><strong>Teacher's Name:</strong></label>
-                        <input type="text" id="coverTeacherName" value="Course Instructor Name" placeholder="e.g. Dr. / Mr. / Ms." oninput="updateCoverPreview()">
+                        <input type="text" id="coverTeacherName" value="" placeholder="e.g. Dr. / Mr. / Ms." oninput="updateCoverPreview()">
                     </div>
                     <div class="form-group flex-1">
                         <label for="coverTeacherDesignation"><strong>Designation:</strong></label>
-                        <input type="text" id="coverTeacherDesignation" value="Lecturer" placeholder="e.g. Assistant Professor" oninput="updateCoverPreview()">
+                        <input type="text" id="coverTeacherDesignation" value="" placeholder="e.g. Lecturer / Assistant Professor" oninput="updateCoverPreview()">
                     </div>
                 </div>
 
-                <!-- 5. Submitted By (Student Details) -->
-                <h4 class="form-subtitle">🎓 Student Details (Submitted By):</h4>
-                <div class="form-row">
-                    <div class="form-group flex-2">
-                        <label for="coverStudentName"><strong>Student Name:</strong></label>
-                        <input type="text" id="coverStudentName" value="Mijanur Rahman Sowrov" placeholder="Your Full Name" oninput="updateCoverPreview()">
+                <!-- 5. Submitted By (Single Student Details) -->
+                <div id="coverSingleStudentFields">
+                    <h4 class="form-subtitle">🎓 Student Details (Submitted By):</h4>
+                    <div class="form-row">
+                        <div class="form-group flex-2">
+                            <label for="coverStudentName"><strong>Student Name:</strong></label>
+                            <input type="text" id="coverStudentName" value="" placeholder="Enter your full name" oninput="updateCoverPreview()">
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="coverStudentReg"><strong>Registration ID:</strong></label>
+                            <input type="text" id="coverStudentReg" value="" placeholder="e.g. 23201086" oninput="updateCoverPreview()">
+                        </div>
                     </div>
-                    <div class="form-group flex-1">
-                        <label for="coverStudentReg"><strong>Registration ID:</strong></label>
-                        <input type="text" id="coverStudentReg" value="23201110" placeholder="e.g. 23201110" oninput="updateCoverPreview()">
-                    </div>
-                </div>
 
-                <div class="form-row">
-                    <div class="form-group flex-1">
-                        <label for="coverStudentRoll"><strong>Roll No:</strong></label>
-                        <input type="text" id="coverStudentRoll" value="110" placeholder="e.g. 110" oninput="updateCoverPreview()">
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="coverStudentRoll"><strong>Roll No:</strong></label>
+                            <input type="text" id="coverStudentRoll" value="" placeholder="e.g. 86" oninput="updateCoverPreview()">
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="coverStudentSection"><strong>Section:</strong></label>
+                            <input type="text" id="coverStudentSection" value="" placeholder="e.g. B" oninput="updateCoverPreview()">
+                        </div>
                     </div>
-                    <div class="form-group flex-1">
-                        <label for="coverStudentBatch"><strong>Batch:</strong></label>
-                        <input type="text" id="coverStudentBatch" value="54" placeholder="e.g. 54" oninput="updateCoverPreview()">
-                    </div>
-                    <div class="form-group flex-1">
-                        <label for="coverStudentSection"><strong>Section:</strong></label>
-                        <input type="text" id="coverStudentSection" value="B" placeholder="e.g. B" oninput="updateCoverPreview()">
-                    </div>
-                </div>
 
-                <div class="form-row">
-                    <div class="form-group flex-1">
+                    <div class="form-group">
                         <label for="coverStudentSemester"><strong>Year / Semester:</strong></label>
-                        <input type="text" id="coverStudentSemester" value="2nd Year, 1st Semester" placeholder="e.g. 2nd Year, 1st Semester" oninput="updateCoverPreview()">
-                    </div>
-                    <div class="form-group flex-1">
-                        <label for="coverSubmissionDate"><strong>Submission Date:</strong></label>
-                        <input type="text" id="coverSubmissionDate" value="" placeholder="e.g. November 15, 2024" oninput="updateCoverPreview()">
+                        <input type="text" id="coverStudentSemester" value="" placeholder="e.g. Third Year Second Semester" oninput="updateCoverPreview()">
                     </div>
                 </div>
 
-                <!-- 6. Additional Options -->
-                <div class="form-group checkbox-group">
-                    <label class="custom-checkbox-label">
-                        <input type="checkbox" id="coverShowEvaluationTable" checked onchange="updateCoverPreview()">
-                        <span>Include Teacher's Evaluation / Marks Matrix Box</span>
-                    </label>
-                </div>
+                <!-- 5B. Submitted By (Group Details) -->
+                <div id="coverGroupFields" style="display:none;">
+                    <h4 class="form-subtitle">👥 Group Details (Submitted By):</h4>
+                    <div class="form-group">
+                        <label for="coverGroupName"><strong>Group Name:</strong></label>
+                        <input type="text" id="coverGroupName" value="" placeholder="e.g. Syntax Dynamics" oninput="updateCoverPreview()">
+                    </div>
 
-                <div class="form-group">
-                    <label for="coverBorderStyle"><strong>Border Style:</strong></label>
-                    <select id="coverBorderStyle" onchange="updateCoverPreview()">
-                        <option value="double">Classic Formal (Double Border)</option>
-                        <option value="single">Modern Clean (Single Border)</option>
-                        <option value="none">No Border</option>
-                    </select>
+                    <div class="group-members-header">
+                        <label><strong>Group Members:</strong></label>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="addCoverGroupMemberRow()">
+                            ➕ Add Member
+                        </button>
+                    </div>
+                    <div id="coverGroupMembersList" class="cover-group-members-list">
+                        <!-- Member rows populated by script.js -->
+                    </div>
                 </div>
             </div>
 
@@ -426,7 +1331,7 @@
                 </div>
 
                 <div class="a4-sheet-container">
-                    <div id="coverPagePreviewSheet" class="cover-sheet a4-page border-double">
+                    <div id="coverPagePreviewSheet" class="cover-sheet a4-page">
                         <!-- Rendered in real-time by script.js -->
                     </div>
                 </div>
@@ -437,35 +1342,29 @@
 
 <!-- Header -->
 <header>
-    <div class="top-nav-bar">
-        <div class="celebrate-btn-wrapper">
-            <button class="celebrate-btn" onclick="fireConfetti()" title="Celebrate Batch 54!">
-                🎉 Celebrate Batch 54
-            </button>
-        </div>
-        
-        <!-- Language Switcher Toggle -->
-        <div class="lang-switch-wrapper">
-            <button id="langToggleBtn" class="lang-btn" onclick="toggleLanguage()" title="Switch Language / ভাষা পরিবর্তন">
-                🌐 <span id="currentLangLabel">বাংলা</span>
-            </button>
-        </div>
-    </div>
-
     <div class="header-container">
-        <h1 id="headerTitle">University of Asia Pacific</h1>
-        <h4 id="headerSubtitle">Department of Computer Science and Engineering</h4>
-        <div class="batch-badge" id="headerBadge">Batch 54 &bull; Section B Directory</div>
+        <div class="header-brand">
+            <img src="Photo/uap-logo.png" alt="University of Asia Pacific Logo" class="header-logo">
+            <div class="header-text">
+                <h1 id="headerTitle">University of Asia Pacific</h1>
+                <h4 id="headerSubtitle">Department of Computer Science and Engineering</h4>
+                <div class="batch-badge" id="headerBadge">Batch 54 &bull; Section B Directory</div>
+            </div>
+        </div>
     </div>
-
-    <!-- Navigation Tabs -->
-    <nav class="nav-tabs">
-        <button class="tab-btn active" id="tabStudentsBtn" onclick="switchTab('students')">🎓 Students Directory</button>
-        <button class="tab-btn" id="tabAnalyticsBtn" onclick="switchTab('analytics')">📊 Class Analytics</button>
-        <button class="tab-btn" id="tabMemoriesBtn" onclick="switchTab('memories')">📸 Campus Memories</button>
-        <button class="tab-btn" id="tabAboutBtn" onclick="switchTab('about')">ℹ️ About &amp; Resources</button>
-    </nav>
 </header>
+
+<!-- Navigation Tabs -->
+<nav class="nav-tabs">
+    <button class="tab-btn active" id="tabStudentsBtn" onclick="switchTab('students')">🎓 Students</button>
+    <button class="tab-btn" id="tabNoticesBtn" onclick="switchTab('notices')">📢 <span id="navNoticesLabel">Notice &amp; Update</span> <span id="navNoticesBadge" class="tab-badge" style="display:none;">0</span></button>
+    <button class="tab-btn" id="tabDriveBtn" onclick="switchTab('drive')">📚 Course Drive</button>
+    <button class="tab-btn" id="tabMemoriesBtn" onclick="switchTab('memories')">📸 Campus Memories</button>
+    <button class="tab-btn" id="tabCoverBtn" onclick="switchTab('cover')">📑 Cover Page</button>
+    <button class="tab-btn" id="tabDepartmentBtn" onclick="switchTab('department')">🏛️ Dept &amp; Faculty</button>
+    <button class="tab-btn" id="tabCrsBtn" onclick="switchTab('crs')">👑 CR &amp; Contacts</button>
+    <button class="tab-btn" id="tabAnalyticsBtn" onclick="switchTab('analytics')">📊 Class Analytics</button>
+</nav>
 
 <main class="main-content">
 
@@ -520,6 +1419,9 @@
 
             <div class="results-bar">
                 <span id="resultsCount">Showing 45 of 45 students</span>
+                <button type="button" class="btn btn-primary btn-sm admin-only" onclick="openStudentFormModal()">
+                    ➕ Add Student
+                </button>
             </div>
         </div>
 
@@ -536,6 +1438,97 @@
             <button onclick="resetAllFilters()" class="btn btn-primary" id="resetAllBtn">Reset Filters</button>
         </div>
 
+    </section>
+
+    <!-- TAB: Notice & Update Section -->
+    <section id="noticesSection" class="tab-content" style="display:none;">
+        <div class="section-title">
+            <h2 id="noticesBoardTitle">Notice &amp; Update Board</h2>
+            <p id="noticesBoardSubtitle">Important announcements, exam schedules, assignment deadlines, and class updates for Batch 54, Section B</p>
+        </div>
+
+        <div id="noticeBoardBanner" class="notice-board-banner" style="display:none;"></div>
+
+        <div class="notices-toolbar">
+            <div class="notices-toolbar-left">
+                <span id="noticesCountPill" class="memory-count-pill">📢 0 Notices</span>
+                <input type="text" id="noticeSearchInput" class="notice-search-input" placeholder="Search notices by title, course, or details..." oninput="renderNotices()">
+                <select id="noticeSortSelect" class="notice-sort-select" onchange="setNoticeSortOrder(this.value)" title="Sort notices by date">
+                    <option value="asc">📅 Date Serial (Early → Late)</option>
+                    <option value="desc">🗓️ Latest Date First (New → Old)</option>
+                </select>
+            </div>
+            <div class="memories-btns" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm admin-only" onclick="openNoticeBoardConfigModal()" title="Admin Only: Customize Notice Board">
+                    ⚙️ Customize Board
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm admin-only" onclick="openNoticeFormModal('', 'Class Update')" title="Admin Only: Add Class Update">
+                    📢 Add Class Update
+                </button>
+                <button type="button" class="btn btn-primary btn-sm admin-only" onclick="openNoticeFormModal('', 'General')" title="Admin Only: Add Notice">
+                    ➕ Add Notice
+                </button>
+            </div>
+        </div>
+
+        <div class="notice-filter-chips" id="noticeFilterChips">
+            <!-- Dynamically rendered by script.js -->
+        </div>
+
+        <div id="classUpdatesWrapper" class="notice-section-group class-updates-group" style="display:none;">
+            <div class="notice-group-header">
+                <div class="notice-group-title-wrap">
+                    <span class="notice-group-icon">📢</span>
+                    <h3>Class Updates</h3>
+                    <span id="classUpdatesCountPill" class="memory-count-pill">0 Updates</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm admin-only" onclick="openNoticeFormModal('', 'Class Update')">
+                    ➕ Add Class Update
+                </button>
+            </div>
+            <div id="classUpdatesContainer" class="notices-list-grid">
+                <!-- Class Updates rendered separately here -->
+            </div>
+        </div>
+
+        <div id="otherNoticesWrapper" class="notice-section-group" style="display:none;">
+            <div class="notice-group-header" id="otherNoticesHeader">
+                <div class="notice-group-title-wrap">
+                    <span class="notice-group-icon">📌</span>
+                    <h3>Notices &amp; Announcements</h3>
+                    <span id="otherNoticesCountPill" class="memory-count-pill">0 Notices</span>
+                </div>
+            </div>
+            <div id="noticesContainer" class="notices-list-grid">
+                <!-- General / Exam / Urgent notices rendered here -->
+            </div>
+        </div>
+
+        <div id="noNoticesMsg" class="no-results" style="display:none;">
+            <div class="no-results-icon">📢</div>
+            <h3 id="noNoticesTitle">No active notices right now</h3>
+            <p id="noNoticesDesc">Announcements and updates posted by the admin will appear here.</p>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap;">
+                <button type="button" onclick="openNoticeFormModal('', 'Class Update')" class="btn btn-secondary admin-only">📢 Add Class Update</button>
+                <button type="button" onclick="openNoticeFormModal('', 'General')" class="btn btn-primary admin-only">➕ Add Notice</button>
+            </div>
+        </div>
+
+        <div id="endedNoticesWrapper" class="ended-notices-wrapper" style="display:none;">
+            <div class="ended-notices-header">
+                <div class="ended-notices-title-group">
+                    <span class="ended-notices-icon">⏳</span>
+                    <h3>End Notice / Past Archive</h3>
+                    <span id="endedNoticesCountPill" class="memory-count-pill ended-pill">0 Ended</span>
+                </div>
+                <button type="button" id="toggleEndedNoticesBtn" class="btn btn-secondary btn-sm" onclick="toggleEndedNoticesVisibility()">
+                    Hide Ended Notices
+                </button>
+            </div>
+            <div id="endedNoticesContainer" class="notices-list-grid ended-notices-grid">
+                <!-- Past-date notices automatically move here -->
+            </div>
+        </div>
     </section>
 
 
@@ -604,134 +1597,98 @@
 
         <!-- Memories Action Toolbar -->
         <div class="memories-toolbar">
-            <div class="memories-stats">
-                <span id="memoriesCountPill" class="memory-count-pill">📸 4 Memories Captured</span>
+            <div class="memories-stats" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span id="memoriesCountPill" class="memory-count-pill">📸 0 Memories Published</span>
+                <span id="pendingMemoriesHint" class="pending-status-pill" style="display:none;">⏳ 0 Pending Approval</span>
             </div>
-            <div class="memories-btns">
-                <button class="btn btn-primary add-memory-btn" onclick="openAddMemoryModal()">
-                    ➕ <span id="addMemoryBtnLabel">Add New Memory</span>
+            <div class="memories-btns" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="toggleSelectMemoriesBtn" class="btn btn-secondary btn-sm admin-only" onclick="toggleMemorySelectMode()" title="Admin Only: Select photos to delete or approve">
+                    ☑️ Select Pictures
                 </button>
-                <button class="btn btn-secondary reset-memory-btn" onclick="restoreDefaultMemories()" title="Restore Original Photos">
-                    🔄 <span id="restoreMemoriesBtnLabel">Reset Defaults</span>
+                <button class="btn btn-primary add-memory-btn" onclick="openAddMemoryModal()">
+                    ➕ <span id="addMemoryBtnLabel">Add / Submit Memory</span>
                 </button>
             </div>
         </div>
 
-        <!-- Dynamic Memories Grid -->
+        <!-- Admin Bulk Selection Action Bar -->
+        <div id="memoryBulkBar" class="memory-bulk-bar admin-only" style="display:none;">
+            <div class="memory-bulk-left">
+                <span id="selectedMemoriesCountText" class="memory-count-pill">☑️ 0 Selected</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="selectAllVisibleMemories()">Select All</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="clearMemorySelection()">Clear</button>
+            </div>
+            <div class="memory-bulk-actions">
+                <button type="button" id="approveSelectedMemoriesBtn" class="btn btn-primary btn-sm" onclick="approveSelectedMemories()" style="display:none;">✅ Approve Selected</button>
+                <button type="button" id="deleteSelectedMemoriesBtn" class="btn btn-danger btn-sm" onclick="deleteSelectedMemories()" disabled>🗑️ Delete Selected</button>
+            </div>
+        </div>
+
+        <!-- Admin-Only Pending Approval Queue -->
+        <div id="pendingMemoriesWrapper" class="pending-memories-wrapper">
+            <div class="pending-memories-header">
+                <h3>⏳ Pending Memory Approvals (Admin Review)</h3>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span id="pendingMemoriesCountPill" class="pending-status-pill">0 Pending Review</span>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="approveAllPendingMemories()">✅ Approve All</button>
+                </div>
+            </div>
+            <div class="memories-grid" id="pendingMemoriesGrid"></div>
+        </div>
+
+        <!-- Dynamic Memories Grid (Approved Only) -->
         <div class="memories-grid" id="memoriesGrid">
             <!-- Dynamically populated by script.js -->
         </div>
 
-        <!-- Empty state message if all memories deleted -->
+        <!-- Empty state message if no approved memories yet -->
         <div id="noMemoriesMsg" class="no-results" style="display:none;">
             <div class="no-results-icon">📸</div>
-            <h3 id="noMemoriesTitle">No memories saved yet</h3>
-            <p id="noMemoriesDesc">Add your favorite photos with classmates or restore original defaults.</p>
+            <h3 id="noMemoriesTitle">No memories published yet</h3>
+            <p id="noMemoriesDesc">Anyone can submit a campus memory — photos appear here once approved by the admin.</p>
             <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
-                <button onclick="openAddMemoryModal()" class="btn btn-primary">➕ Add Memory</button>
-                <button onclick="restoreDefaultMemories()" class="btn btn-secondary">🔄 Restore Defaults</button>
+                <button onclick="openAddMemoryModal()" class="btn btn-primary">➕ Submit a Memory</button>
             </div>
         </div>
     </section>
 
-    <!-- TAB 4: About & Academic Resources Section -->
-    <section id="aboutSection" class="tab-content" style="display:none;">
+    <!-- TAB 4: Cover Page Generator Section -->
+    <section id="coverSection" class="tab-content" style="display:none;">
         <div class="section-title">
-            <h2 id="aboutTitle">About Section B &amp; Academic Resources</h2>
-            <p id="aboutSubtitle">Essential links, course resources, and contact information for our classmates</p>
+            <h2>UAP CSE Cover Page Generator</h2>
+            <p>Create official Single or Group academic cover pages in Times New Roman for Assignments, Lab Reports &amp; Projects</p>
         </div>
 
-        <!-- Section B Broadcast & Contacts Bar -->
-        <div class="batch-mail-bar about-mail-hub">
-            <div class="mail-bar-left">
-                <span class="mail-icon">📧</span>
-                <span class="mail-bar-text" id="broadcastBarText">
-                    <strong>Section B Broadcast &amp; Contacts:</strong> Send class notices, slides, or save entire batch contacts
-                </span>
-            </div>
-            <div class="mail-bar-buttons">
-                <button onclick="emailAllClassmates()" class="btn btn-email" title="Open mail client with all classmates' emails in BCC">
-                    ✉️ Email All Classmates
-                </button>
-                <button onclick="downloadAllVCards()" class="btn btn-vcard" title="Download all 45 contacts in one .vcf file for your phone">
-                    💾 Save All Contacts (.vcf)
-                </button>
-                <button onclick="copyAllEmails()" class="btn btn-secondary" id="copyEmailsBtn" title="Copy all 45 emails to clipboard">
-                    📋 Copy All Emails
-                </button>
-            </div>
-        </div>
-
-        <div class="about-grid">
-            <!-- Cover Page Generator Card -->
+        <div class="cover-launch-grid">
             <div class="info-card featured-cover-card">
-                <div class="info-icon">📑</div>
-                <h3>Cover Page Generator</h3>
-                <p>Generate standard cover pages for your CSE assignments, lab reports, and semester projects. 1-click autofill for any Batch 54 classmate.</p>
-                <button onclick="openCoverPageModal()" class="btn btn-primary resource-btn">
-                    📄 Create Cover Page
-                </button>
-            </div>
-            <!-- Academic Info Card -->
-            <div class="info-card" id="deptCard" onclick="toggleDepartmentDetails(true)" style="cursor:pointer;" title="Click to view Department Details and 39 Active Teachers">
-                <div class="info-icon">🏛️</div>
-                <h3>Department Details</h3>
-                <p><strong>University:</strong> University of Asia Pacific (UAP)</p>
-                <p><strong>Department:</strong> Computer Science &amp; Engineering</p>
-                <p><strong>Head of Dept:</strong> Prof. Dr. Nasima Begum</p>
-                <p><strong>Faculty:</strong> 39 Active Teachers &bull; Estd. 1996</p>
-                <button id="deptCardToggleBtn" onclick="event.stopPropagation(); toggleDepartmentDetails();" class="btn btn-primary resource-btn" style="margin-top:auto;">
-                    🏛️ View Department Details (39 Teachers)
-                </button>
-            </div>
-
-            <!-- Class Representative (CR) Card -->
-            <div class="info-card">
                 <div class="info-icon">👤</div>
-                <h3>Class Representatives (CR)</h3>
-                <p>For class schedule updates, assignments, and exam notifications, reach out to our Section CRs.</p>
-                <div class="cr-contact-box">
-                    <p><strong>Section Representative:</strong> Mijanur Rahman Sowrov &amp; Team</p>
-                    <p><strong>Contact:</strong> Available via Directory</p>
-                </div>
+                <h3>Single Student Cover Page</h3>
+                <p>Official UAP CSE single-student template with custom Report Type, Date of Submission, Course Quick Select &amp; Teacher Quick Select.</p>
+                <button onclick="openCoverPageModal('single')" class="btn btn-primary resource-btn">
+                    📄 Create Single Cover Page
+                </button>
             </div>
 
-            <!-- Batch Drive & Study Materials Card -->
-            <div class="info-card">
-                <div class="info-icon">📚</div>
-                <h3>Course Resources &amp; Drive</h3>
-                <p>All lecture slides, lab manuals, and previous semester question papers are organized in our Batch Drive.</p>
-                <a href="https://drive.google.com" target="_blank" class="btn btn-primary resource-btn">
-                    📂 Open Batch Google Drive
-                </a>
-            </div>
-
-            <!-- Emergency Blood Bank -->
-            <div class="info-card">
-                <div class="info-icon">🩸</div>
-                <h3>Emergency Blood Support</h3>
-                <p>Any classmate or family member in need of blood can easily filter classmates by blood group in the Directory tab.</p>
-                <button onclick="switchTab('analytics');" class="btn btn-secondary resource-btn">
-                    View Blood Directory
+            <div class="info-card featured-cover-card">
+                <div class="info-icon">👥</div>
+                <h3>Group Project Cover Page</h3>
+                <p>Official UAP CSE group template with Group Name, dynamic Member table (Name, optional Position, Registration ID) &amp; 1-page A4 export.</p>
+                <button onclick="openCoverPageModal('group')" class="btn btn-primary resource-btn">
+                    📄 Create Group Cover Page
                 </button>
             </div>
         </div>
-        <!-- Department Details & Faculty Directory Expandable Container (Hidden by default) -->
-        <div id="deptDetailsContainer" style="display: none;">
-            <!-- Top Action Bar to Close / Hide -->
-            <div class="dept-container-top-bar">
-                <div class="dept-top-bar-title">
-                    <span style="font-size:1.4rem;">🏛️</span>
-                    <strong>UAP CSE Department Details &amp; 39 Active Faculty Directory</strong>
-                </div>
-                <button onclick="toggleDepartmentDetails(false)" class="btn btn-secondary btn-sm" title="Hide / Close Department Details">
-                    ✖ Close / Hide Details
-                </button>
-            </div>
+    </section>
 
+    <!-- TAB 5: Department & Active Faculty Directory Section -->
+    <section id="departmentSection" class="tab-content" style="display:none;">
+        <div class="section-title">
+            <h2>UAP CSE Department &amp; Active Faculty</h2>
+            <p>Department overview, leadership, facilities, and complete directory of UAP CSE faculty members</p>
+        </div>
 
         <!-- Department Overview & Leadership Showcase -->
-        <div class="dept-overview-card" id="deptOverviewCard">
+        <div class="dept-overview-card" id="deptOverviewCard" style="margin-top:0;">
             <div class="dept-overview-header">
                 <div class="dept-logo-title">
                     <img src="Photo/uap-logo.svg" alt="UAP Emblem" class="dept-badge-logo">
@@ -808,7 +1765,7 @@
         <div class="faculty-directory-section" id="facultyDirectorySection">
             <div class="section-title">
                 <h2>👨‍🏫 Active Faculty Members &amp; Teachers Directory</h2>
-                <p>Complete official directory of 39 active full-time faculty members of UAP CSE</p>
+                <p>Complete official directory of active full-time faculty members of UAP CSE</p>
             </div>
 
             <!-- Faculty Search & Filters Controls -->
@@ -847,6 +1804,9 @@
 
                 <div class="results-bar">
                     <span id="facultyResultsCount">Showing 39 of 39 Active Faculty Members</span>
+                    <button type="button" class="btn btn-primary btn-sm admin-only" onclick="openFacultyFormModal()">
+                        ➕ Add Faculty
+                    </button>
                 </div>
             </div>
 
@@ -863,15 +1823,72 @@
                 <button onclick="resetFacultyFilters()" class="btn btn-primary">Reset Filters</button>
             </div>
         </div>
+    </section>
 
-            <!-- Bottom Action Bar to Close / Hide -->
-            <div class="dept-container-bottom-bar">
-                <button onclick="toggleDepartmentDetails(false)" class="btn btn-secondary">
-                    ▲ Close Department Details &amp; Return to Cards
+    <!-- TAB 6: Class Representatives (CR) & Batch Contacts Section -->
+    <section id="crsSection" class="tab-content" style="display:none;">
+        <div class="section-title">
+            <h2>Class Representatives (CR) &amp; Batch Contacts</h2>
+            <p>Connect with Section B CRs for schedule updates, notices, or broadcast to all classmates</p>
+        </div>
+
+        <!-- Section B Broadcast & Contacts Bar -->
+        <div class="batch-mail-bar about-mail-hub">
+            <div class="mail-bar-left">
+                <span class="mail-icon">📧</span>
+                <span class="mail-bar-text" id="broadcastBarText">
+                    <strong>Section B Broadcast &amp; Contacts:</strong> Send class notices, slides, or save entire batch contacts
+                </span>
+            </div>
+            <div class="mail-bar-buttons">
+                <button onclick="emailAllClassmates()" class="btn btn-email" title="Open mail client with all classmates' emails in BCC">
+                    ✉️ Email All Classmates
+                </button>
+                <button onclick="downloadAllVCards()" class="btn btn-vcard" title="Download all 45 contacts in one .vcf file for your phone">
+                    💾 Save All Contacts (.vcf)
+                </button>
+                <button onclick="copyAllEmails()" class="btn btn-secondary" id="copyEmailsBtn" title="Copy all 45 emails to clipboard">
+                    📋 Copy All Emails
                 </button>
             </div>
         </div>
 
+        <!-- Class Representative (CR) Card -->
+        <div class="info-card cr-info-card">
+            <div class="cr-card-top-row">
+                <div class="info-icon" style="margin-bottom:0;">👑</div>
+                <button type="button" class="btn btn-secondary btn-sm admin-only" onclick="openCrFormModal()" title="Add or Update Class Representatives">
+                    ➕ Update / Add CR
+                </button>
+            </div>
+            <h3>Class Representatives (CR)</h3>
+            <p>For class schedule updates, assignments, and exam notifications, reach out to our Section B CRs:</p>
+            <div id="crListContainer" class="cr-list-container cr-list-grid">
+                <!-- Populated dynamically by script.js -->
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 7: Course Resources & Drive Section -->
+    <section id="driveSection" class="tab-content" style="display:none;">
+        <div class="section-title">
+            <h2>Course Resources &amp; Google Drive</h2>
+            <p>Lecture slides, lab manuals, and study materials organized by Batch Name &amp; Semester</p>
+        </div>
+
+        <div class="info-card drive-info-card">
+            <div class="cr-card-top-row">
+                <div class="info-icon" style="margin-bottom:0;">📚</div>
+                <button type="button" class="btn btn-primary btn-sm admin-only" onclick="openDriveFormModal()" title="Add Batch & Semester Drive Link">
+                    ➕ Add Drive Link
+                </button>
+            </div>
+            <h3>Batch &amp; Semester Drive Directory</h3>
+            <p>Select your batch and semester below to open the shared Google Drive folder:</p>
+            <div id="driveLinksContainer" class="drive-links-container drive-links-grid">
+                <!-- Populated dynamically by script.js -->
+            </div>
+        </div>
     </section>
 
 </main>
@@ -885,7 +1902,14 @@
 <div id="toastNotification" class="toast"></div>
 
 <footer>
-    <p>&copy; 2026 UAP CSE Batch 54, Section B &bull; Developed with ❤️ by Sowrov</p>
+    <div class="footer-inner">
+        <p>&copy; 2026 UAP CSE Batch 54, Section B &bull; Developed with ❤️ by Sowrov</p>
+        <div class="footer-admin-area" id="footerAdminArea">
+            <button type="button" class="footer-admin-link" onclick="openAdminLoginModal()">
+                🔒 Admin Login
+            </button>
+        </div>
+    </div>
 </footer>
 
 <script src="script.js"></script>
