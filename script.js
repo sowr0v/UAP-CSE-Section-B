@@ -455,7 +455,7 @@ const fallbackStudents = [
         "emergencyContact": "",
         "hometown": "Chandpur",
         "bloodGroup": "O+",
-        "photo": "Photo/default-student.svg",
+        "photo": "Photo/23201093.jpg",
         "bio": "CSE Batch 54, Section B • Roll 93"
     },
     {
@@ -680,22 +680,41 @@ const DataStore = {
         ADMIN_CREDS: "uap_admin_creds"
     },
     async loadStudents() {
+        let baseList = allStudents;
+        try {
+            const response = await fetch("students.json", { cache: "no-store" });
+            if (response.ok) {
+                const json = await response.json();
+                if (Array.isArray(json)) baseList = json;
+            }
+        } catch (e) {
+            console.info("Using embedded student fallback data.");
+        }
+
         try {
             const override = localStorage.getItem(this.KEYS.STUDENTS);
             if (override) {
                 const parsed = JSON.parse(override);
-                if (Array.isArray(parsed)) return parsed;
+                if (Array.isArray(parsed)) {
+                    const baseByReg = new Map(baseList.map(s => [String(s.registrationId || s.id), s]));
+                    let synced = false;
+                    const merged = parsed.map(s => {
+                        const base = baseByReg.get(String(s.registrationId || s.id));
+                        const hasDefaultPhoto = !s.photo || s.photo.includes("default-student.svg");
+                        if (hasDefaultPhoto && base && base.photo && !base.photo.includes("default-student.svg")) {
+                            synced = true;
+                            return { ...s, photo: base.photo };
+                        }
+                        return s;
+                    });
+                    if (synced) this.saveStudents(merged);
+                    return merged;
+                }
             }
         } catch (e) {
             console.warn("Invalid local student override, falling back to students.json");
         }
-        try {
-            const response = await fetch("students.json");
-            if (response.ok) return await response.json();
-        } catch (e) {
-            console.info("Using embedded student fallback data.");
-        }
-        return allStudents;
+        return baseList;
     },
     saveStudents(list) {
         try {
